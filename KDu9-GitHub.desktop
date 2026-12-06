@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=KDu9 — GitHub
+Name[pt_BR]=KDu9 — GitHub
+Comment=Painel gráfico para criar pastas, enviar arquivos e criar repositórios no GitHub
+Comment[pt_BR]=Painel gráfico para criar pastas, enviar arquivos e criar repositórios no GitHub
+Exec=/opt/Scripts/Progs/KDu9-Sw-Center/KDu9-GitHub/kdu9-github.sh
+Path=/opt/Scripts/Progs/KDu9-Sw-Center/KDu9-GitHub
+Terminal=false
+Icon=/opt/Scripts/Progs/Icones/KDu9-Logo.png
+Categories=Development;Utility;
+Keywords=github;git;repositorio;upload;pasta;kdu9;
+StartupNotify=true
