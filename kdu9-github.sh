@@ -243,30 +243,24 @@ normalizar_lista() {
     esac
 }
 
-# escolher_arquivos → checklist com os arquivos do projeto; devolve marcados (um por linha)
+# escolher_arquivos → seletor de arquivos do sistema (vários de uma vez);
+# devolve os caminhos marcados, um por linha.
+# Correção 26/12/2026: antes a lista vinha fixa de
+# /tmp/opencode/PROJETOS-GITHUB/KDu9-Agendar e, se a pasta não existisse,
+# a função voltava em silêncio — parecia que o botão não fazia nada.
+# Nano-bug 26/12/2026: no tema KDu9Royal a tarja de seleção do seletor
+# fica invisível (marca, mas não se vê). Só o seletor abre em Adwaita.
 escolher_arquivos() {
-    local src="/tmp/opencode/PROJETOS-GITHUB/KDu9-Agendar" tmp f out rc
-    tmp="$(mktemp /tmp/opencode/kdu9-list.XXXXXX)" || return 1
-    : > "$tmp"
-    while IFS= read -r f; do
-        [ -f "$f" ] || continue
-        printf 'false\n%s\n' "$f" >> "$tmp"
-    done < <(find "$src" -maxdepth 1 -type f -printf '%p\n' 2>/dev/null)
-    [ -s "$tmp" ] || { rm -f "$tmp"; return 1; }
-    out=$(yad --list --checklist --multiple \
+    local out rc
+    out=$(GTK_THEME=Adwaita yad --file-selection --multiple \
         --title="$APP — escolha os arquivos (Passo 3 de 3)" \
         --center --width=900 --height=560 \
-        --text="Passo 3 de 3: marque os arquivos com o ✓ e depois clique em <b>Selecionar</b>." \
-        --column="Arquivo" \
-        --column="Caminho" \
-        --print-column=2 \
-        --separator= \
-        --button="Selecionar:0" --button="Cancelar:1" \
-        < "$tmp" 2>/dev/null)
+        --separator=$'\n' \
+        --button="Cancelar:1" --button="Selecionar:0" \
+        2>/dev/null)
     rc=$?
-    rm -f "$tmp"
     [ "$rc" -eq 0 ] || return 1
-    [ -n "$out" ] || { erro "Nenhum arquivo marcado. Marque ao menos um e clique em <b>Selecionar</b>."; return 1; }
+    [ -n "$out" ] || { erro "Nenhum arquivo escolhido."; return 1; }
     printf '%s' "$out"
 }
 
