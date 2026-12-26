@@ -165,11 +165,18 @@ api() {
     printf '%s' "$saida"
 }
 
+# Codifica cada pedaço do caminho (espaço, acento) mantendo as barras.
+# Correção 26/12/2026: arquivo com espaço/acento no nome falhava no envio
+# porque o caminho ia cru na URL da API.
+urlencode_path() {
+    printf '%s' "$1" | jq -sRr 'split("/") | map(@uri) | join("/")'
+}
+
 # sha_remoto REPO DESTINO → imprime o sha do arquivo (vazio se não existe).
 #   404 aqui é normal (arquivo novo) e NÃO abre janela de erro.
 sha_remoto() {
     local repo="$1" destino="$2" saida codigo
-    saida=$(curl_api -X GET -w $'\n%{http_code}' "$API/repos/$repo/contents/$destino" 2>/dev/null) || return 0
+    saida=$(curl_api -X GET -w $'\n%{http_code}' "$API/repos/$repo/contents/$(urlencode_path "$destino")" 2>/dev/null) || return 0
     [ -n "$saida" ] || return 0
     codigo="${saida##*$'\n'}"
     case "$codigo" in
@@ -193,7 +200,7 @@ enviar_um() {
     fi
     saida=$(curl_api -X PUT -H "Content-Type: application/json" \
                 --data-binary "@$tmp" -w $'\n%{http_code}' \
-                "$API/repos/$repo/contents/$destino" 2>/dev/null)
+                "$API/repos/$repo/contents/$(urlencode_path "$destino")" 2>/dev/null)
     rm -f "$tmp"
     [ -n "$saida" ] || return 1
     codigo="${saida##*$'\n'}"
